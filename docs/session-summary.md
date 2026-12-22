@@ -2,7 +2,7 @@
 
 **Date:** 2026-09-29
 **Scope:** Turn the approved PRD in `docs/PRD-severe-weather-alerts.md` into working code.
-**Status:** Backend complete. Mobile blocked on a pre-existing build failure.
+**Status:** Backend complete. Mobile was blocked on a pre-existing build failure, since fixed.
 
 ## What was built
 
@@ -74,18 +74,19 @@ than merely non-null.
 
 ## Not done
 
-- **T2, push token registration.** Written in the plan, blocked on the mobile build.
+- **T2, push token registration.** Blocked on the mobile build at the time; done since.
 - **T8, device verification.** Needs a real device, Expo account, and `fly deploy`.
 
-## Blocker: the mobile app does not compile
+## Blocker, since fixed: the mobile app did not compile
 
-`RootNavigator.tsx` imports four screens that do not exist — `CompareScreen`,
-`SavedLocationsScreen`, `SettingsScreen`, `TravelPlannerScreen`. The feature directories exist but
-are empty. There are also three type errors: two icon names in `CurrentWeatherHero.tsx` and
+`RootNavigator.tsx` imported four screens that did not exist: `CompareScreen`,
+`SavedLocationsScreen`, `SettingsScreen`, `TravelPlannerScreen`. The feature directories existed but
+were empty. There were also three type errors: two icon names in `CurrentWeatherHero.tsx` and
 `DailyForecastList.tsx`, and an `expo-notifications` trigger type in `notificationService.ts`.
 
-None of this predates from this work; it blocks T2 and T8. The web preview is unaffected and is
-what `npm run local:api` plus `npm run serve:web` serves.
+All of this predated this work, and it blocked T2 and T8 until it was fixed (see
+`docs/plan-severe-weather-alerts.md`). The web preview was unaffected and is what
+`npm run local:api` plus `npm run serve:web` serves.
 
 ## One thing to change before anyone else sees it
 
@@ -103,7 +104,7 @@ wording reviewed, including the second language, before it reaches a real user.
 | --------- | ----- | --------- |
 | backend   | 102   | clean     |
 | shared    | 26    | clean     |
-| mobile    | 2     | fails, pre-existing |
+| mobile    | 2     | failed, since fixed |
 
 The compiled scanner was also run as a real process: it starts, fires its boot scan, and survives a
 failed scan. The `unref()` on its timers was a real bug found only by running it — unit tests
