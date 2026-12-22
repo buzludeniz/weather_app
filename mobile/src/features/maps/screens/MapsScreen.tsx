@@ -15,7 +15,7 @@ export function MapsScreen() {
   return (
     <Screen scroll={false}>
       <Panel>
-        <SectionHeader title="Weather maps" detail="Pinch, pan, switch layers, and scrub radar playback" />
+        <SectionHeader title="Weather maps" detail="This map is a placeholder drawing, not weather data." />
       </Panel>
       {!mapLayers ? <LoadingState label="Loading map layers" /> : <InteractiveWeatherMap layers={mapLayers} />}
     </Screen>

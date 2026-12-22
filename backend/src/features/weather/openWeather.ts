@@ -406,8 +406,8 @@ function dayMeasurements(
    * per-row isolation, so ONE unusable day throws out of the `.map()` and
    * `weather.service.ts` catches it and degrades the whole service to the
    * deterministic sample bundle — silently, `logger.warn` only. The web client
-   * discloses that with its "Sample data" badge; MOBILE reads `bundle.source`
-   * nowhere and would show fabricated data with no marker. Making `high`/`low`
+   * discloses that with its "Sample data" badge, and the phone app says the same
+   * on its Home, Alerts and Saved screens. Making `high`/`low`
    * nullable on the schema would let a row dash instead, and both clients
    * already have `!= null` guards; that is the real fix and it is a contract
    * change, so it is not done here. */

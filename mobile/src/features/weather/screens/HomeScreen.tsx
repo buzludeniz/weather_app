@@ -3,6 +3,7 @@ import { useNavigation } from "@react-navigation/native";
 import { Alert, StyleSheet, View } from "react-native";
 import { IconButton } from "../../../components/IconButton";
 import { LoadingState } from "../../../components/LoadingState";
+import { SampleDataNotice } from "../../../components/SampleDataNotice";
 import { Screen } from "../../../components/Screen";
 import type { RootStackParamList } from "../../../navigation/RootNavigator";
 import { getDeviceLocation } from "../../../services/locationService";
@@ -57,6 +58,7 @@ export function HomeScreen() {
 
   return (
     <Screen>
+      <SampleDataNotice source={bundle.source} />
       <CurrentWeatherHero current={bundle.current} location={bundle.location} units={units} />
       <View style={styles.actions}>
         <IconButton icon="locate-outline" label="GPS" onPress={() => void useGpsLocation()} tone="primary" />
