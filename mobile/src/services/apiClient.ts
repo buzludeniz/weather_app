@@ -17,6 +17,16 @@ export const API_BASE_URL: string =
 
 type ApiEnvelope<T> = { data: T; generatedAt?: string };
 
+/**
+ * React Native has no `AbortSignal.timeout`. Calling it threw before anything
+ * was sent, so on a phone every request failed.
+ */
+function timeoutSignal(ms: number): AbortSignal {
+  const controller = new AbortController();
+  setTimeout(() => controller.abort(), ms);
+  return controller.signal;
+}
+
 export async function apiGet<T>(
   path: string,
   params: Record<string, string | number | boolean | undefined> = {}
@@ -30,7 +40,7 @@ export async function apiGet<T>(
 
   const response = await fetch(url.toString(), {
     headers: { Accept: "application/json" },
-    signal: AbortSignal.timeout(15_000),
+    signal: timeoutSignal(15_000),
   });
 
   if (!response.ok) {
@@ -58,7 +68,7 @@ async function apiSend<T>(
       ...(payload === undefined ? {} : { "Content-Type": "application/json" })
     },
     body: payload === undefined ? undefined : JSON.stringify(payload),
-    signal: AbortSignal.timeout(15_000),
+    signal: timeoutSignal(15_000),
   });
 
   if (!response.ok) {

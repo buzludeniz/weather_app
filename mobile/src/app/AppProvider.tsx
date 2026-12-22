@@ -15,6 +15,7 @@ import { registerInstallation } from "../services/registrationService";
 import { runStartupSync } from "../services/startupSync";
 import { AppThemeContext } from "../theme/useAppTheme";
 import { darkTheme, lightTheme } from "../theme/tokens";
+import { useRefetchOnReturn } from "./useRefetchOnReturn";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -37,6 +38,8 @@ export function AppProvider() {
   const themePreference = usePreferencesStore((state) => state.preferences.theme);
   const resolvedMode = themePreference === "system" ? systemScheme ?? "light" : themePreference;
   const theme = resolvedMode === "dark" ? darkTheme : lightTheme;
+
+  useRefetchOnReturn();
 
   // Mirror the saved locations to the server once per launch so the alert
   // scanner knows which places to watch. Failures are handled inside.

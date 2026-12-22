@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react-native";
+import { act, screen } from "@testing-library/react-native";
 import type { WeatherBundle } from "@nimbus/shared";
 import { apiGet } from "../../../services/apiClient";
 import { defaultLocation } from "../../../state/locationStore";
@@ -62,6 +62,20 @@ describe("HomeScreen", () => {
 
     expect(await screen.findByText("11 C")).toBeTruthy();
     expect(screen.getByText("Sample data")).toBeTruthy();
+  });
+
+  it("says when a refresh failed and the numbers are older", async () => {
+    get.mockResolvedValue(live);
+    const { client } = renderWithProviders(<HomeScreen />);
+    expect(await screen.findByText("11 C")).toBeTruthy();
+    expect(screen.queryByText("Could not refresh")).toBeNull();
+
+    get.mockRejectedValue(new Error("down"));
+    await act(async () => {
+      await client.refetchQueries();
+    });
+    expect(await screen.findByText("Could not refresh")).toBeTruthy();
+    expect(screen.getByText("11 C")).toBeTruthy();
   });
 
   it("shows no sample label on a live forecast", async () => {

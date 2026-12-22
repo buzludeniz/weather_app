@@ -1,5 +1,5 @@
-import { act, screen } from "@testing-library/react-native";
-import { useQueryClient, type QueryClient } from "@tanstack/react-query";
+import { act, fireEvent, screen } from "@testing-library/react-native";
+import type { QueryClient } from "@tanstack/react-query";
 import type { WeatherAlert, WeatherBundle } from "@nimbus/shared";
 import { apiGet } from "../../../services/apiClient";
 import { renderWithProviders } from "../../../test/render";
@@ -24,14 +24,8 @@ function bundle(alerts: WeatherAlert[], source: "openweathermap" | "sample" = "o
   return { alerts, source } as unknown as WeatherBundle;
 }
 
-let client: QueryClient;
-function ClientProbe() {
-  client = useQueryClient();
-  return null;
-}
-
 /** A refresh that fails while the earlier answer is still in the cache. */
-async function failRefresh() {
+async function failRefresh(client: QueryClient) {
   get.mockRejectedValue(new Error("down"));
   await act(async () => {
     await client.refetchQueries();
@@ -53,21 +47,21 @@ describe("AlertsScreen", () => {
 
   it("takes back an earlier all-clear when a refresh fails", async () => {
     get.mockResolvedValue(bundle([]));
-    renderWithProviders(<><ClientProbe /><AlertsScreen /></>);
+    const { client } = renderWithProviders(<AlertsScreen />);
     expect(await screen.findByText("No active alerts")).toBeTruthy();
 
-    await failRefresh();
+    await failRefresh(client);
     expect(await screen.findByText("Could not load the latest alerts")).toBeTruthy();
     expect(screen.queryByText("No active alerts")).toBeNull();
   });
 
   it("keeps listing the alerts it already has when a refresh fails", async () => {
     get.mockResolvedValue(bundle([wind]));
-    renderWithProviders(<><ClientProbe /><AlertsScreen /></>);
+    const { client } = renderWithProviders(<AlertsScreen />);
     expect(await screen.findByText("Strong wind watch")).toBeTruthy();
     expect(screen.queryByText("Could not load the latest alerts")).toBeNull();
 
-    await failRefresh();
+    await failRefresh(client);
     expect(await screen.findByText("Could not load the latest alerts")).toBeTruthy();
     expect(screen.getByText("Strong wind watch")).toBeTruthy();
   });
@@ -78,6 +72,26 @@ describe("AlertsScreen", () => {
 
     expect(await screen.findByText("Strong wind watch")).toBeTruthy();
     expect(screen.getByText("Sample data")).toBeTruthy();
+  });
+
+  it("gives no all-clear on sample data, which never has alerts", async () => {
+    get.mockResolvedValue(bundle([], "sample"));
+    renderWithProviders(<AlertsScreen />);
+
+    expect(await screen.findByText("Could not load the latest alerts")).toBeTruthy();
+    expect(screen.getByText("Sample data")).toBeTruthy();
+    expect(screen.queryByText("No active alerts")).toBeNull();
+  });
+
+  it("asks again from the button", async () => {
+    get.mockRejectedValue(new Error("down"));
+    renderWithProviders(<AlertsScreen />);
+    const again = await screen.findByLabelText("Try again");
+
+    get.mockResolvedValue(bundle([]));
+    fireEvent.press(again);
+    expect(await screen.findByText("No active alerts")).toBeTruthy();
+    expect(screen.queryByText("Could not load the latest alerts")).toBeNull();
   });
 
   it("gives the all-clear, with no sample label, when live data has no alerts", async () => {
