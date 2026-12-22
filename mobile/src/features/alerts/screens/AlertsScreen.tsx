@@ -1,7 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, View } from "react-native";
+import { IconButton } from "../../../components/IconButton";
 import { LoadingState } from "../../../components/LoadingState";
 import { Panel } from "../../../components/Panel";
+import { SampleDataNotice } from "../../../components/SampleDataNotice";
 import { Screen } from "../../../components/Screen";
 import { SectionHeader } from "../../../components/SectionHeader";
 import { useLocationStore } from "../../../state/locationStore";
@@ -19,18 +21,31 @@ export function AlertsScreen() {
   }
 
   const alerts = weather.data?.alerts ?? [];
+  // Only a live answer can say there are no alerts. When a refresh fails, `data`
+  // still holds the earlier answer, so `isError` has to be checked too. Sample
+  // data never has alerts, whatever the real weather is doing.
+  const failed = weather.isError || weather.data?.source !== "openweathermap";
 
   return (
     <Screen>
+      <SampleDataNotice source={weather.data?.source} />
       <Panel>
         <SectionHeader title="Severe weather alerts" detail={selectedLocation.name} />
-        {alerts.length === 0 ? (
-          <View style={styles.empty}>
+        {failed ? (
+          <View style={styles.empty} accessibilityLiveRegion="polite">
+            <Ionicons name="cloud-offline-outline" size={34} color={theme.colors.danger} />
+            <Text style={[styles.emptyText, { color: theme.colors.text }]}>Could not load the latest alerts</Text>
+            <Text style={[styles.detail, { color: theme.colors.mutedText }]}>There may be active alerts that are not shown here.</Text>
+            <IconButton icon="refresh-outline" label="Try again" onPress={() => void weather.refetch()} />
+          </View>
+        ) : alerts.length === 0 ? (
+          <View style={styles.empty} accessibilityLiveRegion="polite">
             <Ionicons name="shield-checkmark-outline" size={34} color={theme.colors.success} />
             <Text style={[styles.emptyText, { color: theme.colors.text }]}>No active alerts</Text>
-            <Text style={[styles.detail, { color: theme.colors.mutedText }]}>Storm, flood, heat, wind, and snow alerts will appear here.</Text>
+            <Text style={[styles.detail, { color: theme.colors.mutedText }]}>Wind, heavy rain, thunderstorm and air quality alerts will appear here.</Text>
           </View>
-        ) : alerts.map((alert) => (
+        ) : null}
+        {alerts.map((alert) => (
           <View key={alert.id} style={[styles.alert, { borderColor: theme.colors.border }]}>
             <Ionicons name="warning-outline" size={24} color={theme.colors.warning} />
             <View style={styles.alertCopy}>

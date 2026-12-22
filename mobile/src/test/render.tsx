@@ -10,14 +10,18 @@ notifyManager.setNotifyFunction((callback) => {
   act(callback);
 });
 
-/** Render with the providers every screen expects: theme and React Query. */
+/**
+ * Render with the providers every screen expects: theme and React Query. The
+ * query client comes back too, for tests that refresh or inspect the cache.
+ */
 export function renderWithProviders(ui: ReactElement) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: Infinity } }
   });
-  return render(
+  const view = render(
     <QueryClientProvider client={client}>
       <AppThemeContext.Provider value={lightTheme}>{ui}</AppThemeContext.Provider>
     </QueryClientProvider>
   );
+  return Object.assign(view, { client });
 }
